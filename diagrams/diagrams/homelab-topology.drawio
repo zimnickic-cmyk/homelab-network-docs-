@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="24.0.0">
+  <diagram id="homelab-arch" name="Homelab Topology">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0" background="#0F172A">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b style='font-size:22px;color:#F8FAFC'&gt;HOMELAB NETWORK TOPOLOGY &amp;amp; SEGMENTATION ARCHITECTURE&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:13px;color:#94A3B8'&gt;Cisco Catalyst 2960 &amp;#8226; OPNsense &amp;#8226; Proxmox VE &amp;#8226; Tailscale Services-Only &amp;#8226; Strictly Isolated Physical MGMT&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="100" y="20" width="1400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="wan" value="&lt;b&gt;WAN / Internet&lt;/b&gt;" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#94A3B8;strokeWidth=2;fontColor=#F8FAFC;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="630" y="100" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="tailscale" value="&lt;b&gt;Tailscale Overlay Network&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px;color:#CBD5E1'&gt;Remote Access (VLAN 20 Services Only — NO MGMT)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#38BDF8;strokeWidth=2;fontColor=#F8FAFC;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="100" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="opnsense" value="&lt;b&gt;OPNsense Firewall &amp;amp; Gateway&lt;/b&gt;&lt;br&gt;Lenovo M710q&lt;br&gt;&lt;span style='font-size:11px;color:#CBD5E1'&gt;Inter-VLAN Routing, NAT, DNS, Default Deny All&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#334155;strokeColor=#F97316;strokeWidth=2;fontColor=#F8FAFC;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="580" y="210" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cisco" value="&lt;b&gt;Cisco Catalyst 2960&lt;/b&gt;&lt;br&gt;L2 Access Switch&lt;br&gt;&lt;span style='font-size:11px;color:#CBD5E1'&gt;VLANs 10, 20, 30, 40, 50, 60 | 802.1Q Trunks&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#60A5FA;strokeWidth=2;fontColor=#F8FAFC;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="560" y="340" width="360" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="proxmox" value="&lt;b&gt;Proxmox VE Hypervisor&lt;/b&gt;&lt;br&gt;Dell OptiPlex 3050&lt;br&gt;&lt;span style='font-size:11px;color:#CBD5E1'&gt;VLAN-Aware Bridge (vmbr0)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#A78BFA;strokeWidth=2;fontColor=#F8FAFC;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="580" y="480" width="320" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="vlan10" value="&lt;b&gt;VLAN 10 - MGMT (10.10.0.0/24)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px;color:#E9D5FF'&gt;STRICT PHYSICAL ACCESS ONLY (NO VPN / NO INTER-VLAN)&lt;/span&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#2E1065;strokeColor=#A855F7;strokeWidth=2;fontColor=#F8FAFC;startSize=45;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="580" width="420" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="mgmt_admin" value="&lt;b&gt;MGMT-Admin&lt;/b&gt;&lt;br&gt;Workstation&lt;br&gt;(Physical Fa0/1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4C1D95;strokeColor=#C084FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="650" width="110" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="cisco_svi" value="&lt;b&gt;Cisco SVI&lt;/b&gt;&lt;br&gt;10.10.0.2&lt;br&gt;SSH (22)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4C1D95;strokeColor=#C084FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="205" y="650" width="90" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="opn_mgmt" value="&lt;b&gt;OPNsense&lt;/b&gt;&lt;br&gt;10.10.0.1&lt;br&gt;GUI (443)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4C1D95;strokeColor=#C084FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="650" width="90" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="pve_mgmt" value="&lt;b&gt;Proxmox VE&lt;/b&gt;&lt;br&gt;10.10.0.10&lt;br&gt;GUI (8006) / SSH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4C1D95;strokeColor=#C084FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="205" y="725" width="195" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="vlan20" value="&lt;b&gt;VLAN 20 - SERVERS (10.20.0.0/24)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#083344;strokeColor=#06B6D4;strokeWidth=2;fontColor=#F8FAFC;startSize=35;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="230" width="500" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="ts_node" value="&lt;b&gt;Tailscale Node /&lt;/b&gt;&lt;br&gt;&lt;b&gt;Subnet Router&lt;/b&gt;&lt;br&gt;(Services Ports Only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#155E75;strokeColor=#22D3EE;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="285" width="145" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="web_vms" value="&lt;b&gt;Web &amp;amp; App&lt;/b&gt;&lt;br&gt;&lt;b&gt;VMs / LXCs&lt;/b&gt;&lt;br&gt;(TCP 80, 443)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#155E75;strokeColor=#22D3EE;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1205" y="285" width="140" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="int_svc" value="&lt;b&gt;Internal&lt;/b&gt;&lt;br&gt;&lt;b&gt;Services&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#155E75;strokeColor=#22D3EE;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1365" y="285" width="135" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ts_badge" value="Tailscale Connected — Service Ports Only (NO MGMT / Backup)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0E7490;strokeColor=none;fontColor=#E0F2FE;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="370" width="460" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="policy_banner" value="&lt;b&gt;DEFAULT DENY ALL INTER-VLAN TRAFFIC&lt;/b&gt; (OPNsense Firewall)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7F1D1D;strokeColor=#EF4444;strokeWidth=1.5;fontColor=#FEE2E2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="425" width="500" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vlan30" value="&lt;b&gt;VLAN 30 - USERS (10.30.0.0/24)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#0C4A6E;strokeColor=#38BDF8;strokeWidth=2;fontColor=#F8FAFC;startSize=35;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="475" width="500" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="user_pc" value="&lt;b&gt;Trusted User PC&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0369A1;strokeColor=#7DD3FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1045" y="530" width="130" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="laptops" value="&lt;b&gt;Laptops&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0369A1;strokeColor=#7DD3FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1205" y="530" width="130" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="workstations" value="&lt;b&gt;Workstations&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0369A1;strokeColor=#7DD3FC;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1365" y="530" width="130" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="vlan40" value="&lt;b&gt;VLAN 40 - MONITORING (10.40.0.0/24)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#431407;strokeColor=#F97316;strokeWidth=2;fontColor=#F8FAFC;startSize=35;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="510" y="625" width="235" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="mon_stack" value="&lt;b&gt;Prometheus &amp;amp; Grafana&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px'&gt;Metrics &amp;amp; Dashboards&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9A3412;strokeColor=#FB923C;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="525" y="675" width="205" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="snmp_syslog" value="&lt;b&gt;SNMP &amp;amp; Syslog&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px'&gt;Collectors (UDP 161)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9A3412;strokeColor=#FB923C;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="525" y="730" width="205" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="vlan50" value="&lt;b&gt;VLAN 50 - GUEST (10.50.0.0/24)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#450A0A;strokeColor=#EF4444;strokeWidth=2;fontColor=#F8FAFC;startSize=35;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="765" y="625" width="235" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="guest_note" value="UNTRUSTED - WAN ONLY&lt;br&gt;(BLOCKED RFC1918)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7F1D1D;strokeColor=none;fontColor=#FECACA;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="780" y="672" width="205" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="guest_wifi" value="&lt;b&gt;Guest Wi-Fi /&lt;/b&gt;&lt;br&gt;&lt;b&gt;AP Client&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#991B1B;strokeColor=#F87171;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="780" y="720" width="205" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="vlan60" value="&lt;b&gt;VLAN 60 - BACKUP (10.60.0.0/24)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#064E3B;strokeColor=#10B981;strokeWidth=2;fontColor=#F8FAFC;startSize=35;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="625" width="240" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="backup_tgt" value="&lt;b&gt;Backup Target /&lt;/b&gt;&lt;br&gt;&lt;b&gt;PBS / NAS&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:10px'&gt;Isolated Storage&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#065F46;strokeColor=#34D399;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="680" width="200" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&lt;div style='text-align:left;padding-left:8px;font-size:11px;line-height:1.6'&gt;&lt;span style='color:#A855F7'&gt;&amp;#9679;&lt;/span&gt; VLAN 10 - MGMT (10.10.0.0/24)&lt;br&gt;&lt;span style='color:#06B6D4'&gt;&amp;#9679;&lt;/span&gt; VLAN 20 - SERVERS (10.20.0.0/24)&lt;br&gt;&lt;span style='color:#38BDF8'&gt;&amp;#9679;&lt;/span&gt; VLAN 30 - USERS (10.30.0.0/24)&lt;br&gt;&lt;span style='color:#F97316'&gt;&amp;#9679;&lt;/span&gt; VLAN 40 - MONITORING (10.40.0.0/24)&lt;br&gt;&lt;span style='color:#EF4444'&gt;&amp;#9679;&lt;/span&gt; VLAN 50 - GUEST (10.50.0.0/24)&lt;br&gt;&lt;span style='color:#10B981'&gt;&amp;#9679;&lt;/span&gt; VLAN 60 - BACKUP (10.60.0.0/24)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#475569;strokeWidth=1.5;fontColor=#F8FAFC;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="625" width="240" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wan_opn" value="WAN (DHCP)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#94A3B8;" edge="1" parent="1" source="wan" target="opnsense">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wan_ts" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#38BDF8;dashed=1;" edge="1" parent="1" source="wan" target="tailscale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ts_vlan20" value="ACL: Services Only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#22D3EE;dashed=1;" edge="1" parent="1" source="tailscale" target="ts_node">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_opn_cisco" value="802.1Q Trunk&#10;(VLANs 10, 20, 30, 40, 50, 60)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#F97316;" edge="1" parent="1" source="opnsense" target="cisco">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cisco_pve" value="Trunk (Allowed: 10, 20, 40, 60)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#A78BFA;" edge="1" parent="1" source="cisco" target="proxmox">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cisco_mgmt" value="Physical Access Port Fa0/1 (VLAN 10)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#A855F7;" edge="1" parent="1" source="cisco" target="vlan10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cisco_vlan20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#06B6D4;" edge="1" parent="1" source="cisco" target="vlan20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cisco_vlan30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#38BDF8;" edge="1" parent="1" source="cisco" target="vlan30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pve_vlan40" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#F97316;" edge="1" parent="1" source="proxmox" target="vlan40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cisco_vlan50" value="Access VLAN 50" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#EF4444;" edge="1" parent="1" source="cisco" target="vlan50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pve_vlan60" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;fontColor=#E2E8F0;labelBackgroundColor=#0F172A;fontSize=10;strokeColor=#10B981;" edge="1" parent="1" source="proxmox" target="vlan60">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
