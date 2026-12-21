@@ -1,84 +1,78 @@
-# Firewall & ACL Matrix — OPNsense & Tailscale
+# Verification Checklist — VLAN Isolation, MGMT Restriction & Tailscale ACLs
 
-This document defines the inter-zone firewall policies enforced by **OPNsense (Lenovo M710q)** and the overlay access control policies enforced by **Tailscale (VLAN 20)**.
+This checklist verifies that the implemented network matches the **HLD/LLD** design and enforces *least privilege* across **OPNsense (M710q)**, **Cisco Catalyst 2960**, **Proxmox VE (OptiPlex 3050)**, and **Tailscale (VLAN 20)**.
 
-The design follows a **Defense in Depth** and **least privilege** approach:
+> **Test Principle:** Always run both **positive tests** (expected traffic succeeds) and **negative tests** (unauthorized traffic is explicitly blocked/dropped). Record results after any firewall, switch, or ACL change.
 
-* Default policy for all inter-VLAN (east-west) traffic is **DENY ALL**.
-* The **MGMT plane (`VLAN 10`)** is strictly isolated and accessible **only via a dedicated physical port** on the Cisco Catalyst 2960 switch using the `MGMT-Admin` workstation.
-* **Tailscale (`VLAN 20`)** provides services-only remote access; it has zero visibility or routing paths into `MGMT`, `Users`, `Guest`, or `Backup`.
+## Test Metadata
 
----
-
-## 1. OPNsense Inter-Zone Firewall Matrix
-
-Rules in OPNsense are evaluated **inbound (`in`)** on the respective source VLAN interface using *first-match* logic.
-
-| No. | Source Zone | Source | Destination | Port / Protocol | Action | Justification |
-| :---: | :--- | :--- | :--- | :--- | :---: | :--- |
-| **1** | `MGMT` (`VLAN 10`) | `MGMT-Admin` (`10.10.0.x`) | `MGMT` (`10.10.0.0/24`) | TCP `22, 443, 8006` | **ALLOW** | Exclusive local administration (OPNsense, Cisco SSH, Proxmox) |
-| **2** | `ALL` (excl. `MGMT-Admin`) | Any (`VLAN 20–60`, Tailscale) | `MGMT` (`10.10.0.0/24`) | Any | **BLOCK** | Enforce physical-only MGMT access; prevent inter-VLAN or VPN pivots |
-| **3** | `Users` (`VLAN 30`) | `10.30.0.0/24` | `Servers` (`10.20.0.0/24`) | TCP `80, 443` | **ALLOW** | User access to internal web applications and services |
-| **4** | `Servers` (`VLAN 20`) | `Tailscale_Node_IP` | `MGMT` (`10.10.0.0/24`) | Any | **BLOCK** | Explicit safeguard blocking Tailscale node from reaching MGMT |
-| **5** | `Servers` (`VLAN 20`) | `10.20.0.0/24` | `Backup` (`10.60.0.0/24`) | Scoped backup ports | **ALLOW** | Scheduled backups and replication jobs |
-| **6** | `Monitoring` (`VLAN 40`) | `10.40.0.0/24` | `Servers`, `Backup` | UDP `161`, TCP `9100` | **ALLOW** | Telemetry, SNMP polling, and metrics scraping *(adjust ports to stack)* |
-| **7** | `Users/Servers/Mon/Guest` | `VLAN net` | `This Firewall` (OPNsense) | UDP/TCP `53` | **ALLOW** | Local DNS resolution (must be placed **above** RFC1918 block rules) |
-| **8** | `Guest` (`VLAN 50`) | `10.50.0.0/24` | `RFC1918` (`10.10.0.0/8`) | Any | **BLOCK** | Complete east-west isolation from all internal networks |
-| **9** | `Backup` (`VLAN 60`) | `10.60.0.0/24` | `RFC1918` (`10.10.0.0/8`) | Any | **BLOCK** | Prevent lateral movement originating from the backup zone |
-| **10** | `ALL` | Any | `WAN` | Any *(per zone policy)* | **ALLOW** | Controlled outbound Internet access |
-| **11** | `ALL` | Any | `Any` | Any | **BLOCK** | Explicit default *deny all* (log enabled for auditing) |
-
-> **Operational Note (`BLOCK` vs `REJECT`):** Use `BLOCK` (silent drop) for `Guest` and unauthorized `MGMT` access attempts to avoid leaking topology details. `REJECT` may optionally be used inside trusted internal segments (`Users` → `Servers`) for faster troubleshooting.
+* **Date:** `YYYY-MM-DD`
+* **Change / Commit:** `<git-commit-hash or ticket>`
+* **Tester:** `<name>`
 
 ---
 
-## 2. Tailscale Overlay Policy (`tailscale-acl.hujson`)
+## 1. Cisco Catalyst 2960 (Layer 2 & Physical MGMT Checks)
 
-Tailscale operates inside **`VLAN 20` (`Servers`)**. Rather than granting broad L3 access (`*:*`), access is strictly scoped using tags, destination IPs, and explicit ports.
+| ID | Test Case | Command / Method | Expected Result | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| `L2-01` | Verify VLAN database exists | `show vlan brief` | VLANs `10, 20, 30, 40, 50, 60` are active with expected names | \[ \] |
+| `L2-02` | Verify trunk allowed VLANs to OPNsense & Proxmox | `show interfaces trunk` | Only required VLANs are allowed on uplinks; no unintended VLAN leakage | \[ \] |
+| `L2-03` | Verify `MGMT-Admin` port assignment | `show running-config interface <port>` | Dedicated physical port is `switchport mode access`, `switchport access vlan 10` | \[ \] |
+| `L2-04` | Verify unused ports are disabled | `show interfaces status` | Unused access ports are `disabled` (administratively `shutdown`) | \[ \] |
+| `L2-05` | *(Optional)* Verify port-security on `MGMT-Admin` port | `show port-security interface <port>` | Only the authorized `MGMT-Admin` MAC address is permitted | \[ \] |
 
-* **Advertised routes:** Only approved service prefixes/hosts inside `10.20.0.0/24` (if acting as a subnet router).
-* **Explicitly excluded routes:** `10.10.0.0/24` (`MGMT`), `10.50.0.0/24` (`Guest`), and `10.60.0.0/24` (`Backup`) must **never** be advertised.
+---
 
-```jsonc
-{
-  "tagOwners": {
-    "tag:services-node": ["autogroup:admin"],
-    "tag:remote-user": ["autogroup:admin"]
-  },
+## 2. Physical `MGMT` Isolation (VLAN 10 — `10.10.0.0/24`)
 
-  "acls": [
-    // Remote users/admins can reach ONLY approved services in VLAN 20 (Servers)
-    {
-      "action": "accept",
-      "src": ["autogroup:member", "tag:remote-user"],
-      "dst": [
-        "10.20.0.0/24:80,443" // Replace with exact service IPs/ports as needed
-      ]
-    }
-  ],
+| ID | Source | Target | Expected Result | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| `MGMT-01` | `MGMT-Admin` (physical port, VLAN 10) | OPNsense GUI (`10.10.0.1:443`), Cisco SSH (`10.10.0.2:22`), Proxmox (`10.10.0.10:8006`) | **PASS** — full authorized management access | \[ \] |
+| `MGMT-02` | `Users` (`VLAN 30`) | `10.10.0.1:443`, `10.10.0.2:22`, `10.10.0.10:8006` | **BLOCK** — connection times out / refused | \[ \] |
+| `MGMT-03` | `Servers` (`VLAN 20`) / Tailscale node | `10.10.0.0/24` (any port) | **BLOCK** — no pivot path from `VLAN 20` into `MGMT` | \[ \] |
+| `MGMT-04` | `Monitoring` (`VLAN 40`) | `10.10.0.0/24` interactive ports (`22, 443, 8006`) | **BLOCK** — no interactive management access | \[ \] |
+| `MGMT-05` | `Guest` (`VLAN 50`) | `10.10.0.0/24` (any port) | **BLOCK** — completely unreachable | \[ \] |
+| `MGMT-06` | `Backup` (`VLAN 60`) | `10.10.0.0/24` (any port) | **BLOCK** — completely unreachable | \[ \] |
 
-  // Automated policy assertions (run in Tailscale Admin Console)
-  "tests": [
-    {
-      "src": "autogroup:member",
-      "accept": [
-        "10.20.0.10:443"
-      ],
-      "deny": [
-        "10.10.0.1:443",  // OPNsense WebGUI (MGMT)
-        "10.10.0.2:22",   // Cisco 2960 SSH (MGMT)
-        "10.10.0.10:8006", // Proxmox WebGUI (MGMT)
-        "10.60.0.10:22"   // Backup target
-      ]
-    }
-  ]
-}
+---
+
+## 3. Inter-VLAN Isolation (OPNsense Firewall Matrix)
+
+| ID | Source | Target | Expected Result | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| `FW-01` | `Users` (`VLAN 30`) | Approved service in `Servers` (`10.20.0.x:80,443`) | **PASS** — service responds normally | \[ \] |
+| `FW-02` | `Users` (`VLAN 30`) | `Backup` (`10.60.0.0/24`) | **BLOCK** — users cannot access backup storage directly | \[ \] |
+| `FW-03` | `Servers` (`VLAN 20`) | `Backup` (`10.60.0.x:<backup-port>`) | **PASS** — backup/replication succeeds | \[ \] |
+| `FW-04` | `Guest` (`VLAN 50`) | All internal subnets (`10.10.0.0/24`–`10.60.0.0/24`) | **BLOCK** — zero east-west access | \[ \] |
+| `FW-05` | `Guest` (`VLAN 50`) | Public Internet (e.g., HTTPS to external site) | **PASS** — WAN egress works | \[ \] |
+| `FW-06` | `Monitoring` (`VLAN 40`) | Approved exporter/SNMP ports in `Servers`/`Backup` | **PASS** — telemetry collection works | \[ \] |
+| `FW-07` | `Backup` (`VLAN 60`) | `Users` (`10.30.0.0/24`) & `Guest` (`10.50.0.0/24`) | **BLOCK** — no lateral movement from backup zone | \[ \] |
+
+---
+
+## 4. Tailscale Overlay & ACL Checks (VLAN 20 — Services Only)
+
+| ID | Test Case | Method | Expected Result | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| `TS-01` | Remote client accesses approved service in `VLAN 20` | Open `https://10.20.0.x` (or `curl -Iv`) via Tailscale | **PASS** — approved service is reachable | \[ \] |
+| `TS-02` | Remote client attempts to reach `MGMT` (`10.10.0.0/24`) | `nc -zv 10.10.0.1 443` / `10.10.0.2 22` / `10.10.0.10 8006` | **BLOCK** — denied by Tailscale ACL and OPNsense rules | \[ \] |
+| `TS-03` | Remote client attempts to reach `Backup` (`10.60.0.0/24`) | `nc -zv 10.60.0.10 22` (or backup port) | **BLOCK** — unreachable over Tailscale | \[ \] |
+| `TS-04` | Verify advertised routes on Tailscale admin console | Inspect Subnet Router status | `10.10.0.0/24` (`MGMT`) and `10.50.0.0/24` (`Guest`) are **not** advertised | \[ \] |
+| `TS-05` | Verify Tailscale policy tests pass | Run built-in ACL `"tests"` in Tailscale Admin Console | All `accept` and `deny` assertions pass without errors | \[ \] |
+
+---
+
+## 5. Quick CLI Commands for Verification
+
+```bash
+# Port connectivity check (Linux/macOS)
+nc -zv -w 3 10.10.0.1 443
+nc -zv -w 3 10.20.0.10 443
+
+# HTTP service check
+curl -Ik --connect-timeout 3 https://10.20.0.10
+
+# OPNsense firewall log review (check blocked packets during negative tests)
+# GUI: Firewall -> Log Files -> Live View (filter by src/dst IP)
 ```
-
----
-
-## 3. Related Documentation
-
-* [01-HLD.md](01-HLD.md) — High-Level Design and zone definitions.
-* [02-LLD.md](02-LLD.md) — IPAM plan, switch port mapping, and static hosts.
-* [04-verification-checklist.md](04-verification-checklist.md) — Positive and negative testing procedures.
