@@ -14,7 +14,7 @@ Network architecture documentation, L2/L3 segmentation, access control policies,
 
 ## Topology (HLD)
 
- [Homelab network topology diagram](diagrams/homelab-topology.png)
+ ![Homelab network topology diagram](diagrams/homelab-topology.png)
 
 *Editable source:* [`diagrams/homelab-topology.drawio`](diagrams/homelab-topology.drawio)
 
